@@ -1,0 +1,58 @@
+{
+  "$schema": "https://cdomotor-g.github.io/atlas/schema/atlas.schema.json",
+  "atlas": 1,
+  "id": "claude",
+  "repo": "cdomotor-g/claude",
+  "name": "Claude",
+  "tagline": "The owner's collection of Claude-related tools and instructions, starting with Claude Meter.",
+  "about": "A home for Claude-related work, one folder per thing. The first is Claude Meter (meter/): a Chrome extension reads the owner's Claude usage meters every few minutes and sends only the numbers to a Cloudflare Worker, whose dashboard shows used % against time-elapsed % for each period, with a pace label and a run-out projection. It complements the Atlas's daily Usage watch, which reports where the allowance went.",
+  "kind": "collection (Chrome extension + Cloudflare Worker dashboard)",
+  "docs": {
+    "readme": "README.md",
+    "agents": "meter/CLAUDE.md"
+  },
+  "status": {
+    "phase": "building",
+    "updated": "2026-12-09",
+    "summary": "Claude Meter moved in from claude-meter and redesigned so setup is clicks only; waiting on the owner to link Cloudflare and load the extension.",
+    "now": [],
+    "next": [
+      "Link the repo in Cloudflare (meter/README Part 1)",
+      "Load the extension and open /setup (Parts 2–3)",
+      "Check the first real sync's raw data"
+    ],
+    "blocked": []
+  },
+  "components": [
+    {
+      "id": "meter-extension",
+      "name": "Meter: Chrome extension",
+      "what": "Reads usage from claude.ai every few minutes and posts the numbers to the Worker; picks up its key from /setup; toolbar badge shows 5-hour % by pace.",
+      "paths": [
+        "meter/extension/"
+      ],
+      "status": "building"
+    },
+    {
+      "id": "meter-worker",
+      "name": "Meter: Worker",
+      "what": "Stores the latest snapshot and a week of history in Cloudflare KV; makes its keys once at /setup; deployed by Cloudflare's GitHub link from meter/.",
+      "paths": [
+        "meter/src/index.js",
+        "meter/wrangler.toml"
+      ],
+      "status": "building"
+    },
+    {
+      "id": "meter-dashboard",
+      "name": "Meter: dashboard",
+      "what": "Usage vs time bars, pace label, run-out projection, budget and history chart; works on a phone.",
+      "paths": [
+        "meter/public/"
+      ],
+      "status": "building"
+    }
+  ],
+  "provides": [],
+  "consumes": []
+}

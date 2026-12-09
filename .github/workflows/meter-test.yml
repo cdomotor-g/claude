@@ -1,0 +1,24 @@
+name: Meter tests
+
+# Cloudflare deploys meter/ itself (Workers Builds, linked in the Cloudflare dashboard).
+# This only runs the tests, so a broken change shows up as a red cross on GitHub.
+
+on:
+  push:
+    branches: [main]
+    paths: ["meter/**", ".github/workflows/meter-test.yml"]
+  pull_request:
+    paths: ["meter/**"]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: meter
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm test

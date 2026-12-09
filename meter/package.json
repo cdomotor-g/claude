@@ -1,0 +1,15 @@
+{
+  "name": "claude-meter",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Claude subscription usage vs time-elapsed dashboard (Cloudflare Worker + Chrome extension)",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

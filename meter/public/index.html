@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14161a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Claude Meter</title>
+<style>
+  :root {
+    --bg: #f5f4ef; --card: #ffffff; --ink: #1d1d1b; --muted: #6b6a64; --line: #e3e1d9;
+    --track: #ecebe5; --used: #3d6fd8; --time: #1d1d1b;
+    --under: #2f8a4f; --on: #8a7a1f; --over: #c2410c; --out: #b91c1c;
+    --under-bg: #e3f3e8; --on-bg: #f6f0d6; --over-bg: #fde9dc; --out-bg: #fde2e2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14161a; --card: #1d2026; --ink: #ecebe6; --muted: #9a998f; --line: #2c3038;
+      --track: #2a2e36; --used: #6b9bff; --time: #ecebe6;
+      --under: #5cc983; --on: #e0c75a; --over: #ff9a5c; --out: #ff6b6b;
+      --under-bg: #1d3326; --on-bg: #353019; --over-bg: #3d2618; --out-bg: #3d1c1c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .banner { border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; font-size: 14px; }
+  .banner.stale { background: var(--over-bg); color: var(--over); }
+  .banner.err { background: var(--out-bg); color: var(--out); }
+  .banner.info { background: var(--track); color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .title { font-weight: 600; font-size: 16px; }
+  .pill { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+  .pill.under { background: var(--under-bg); color: var(--under); }
+  .pill.on { background: var(--on-bg); color: var(--on); }
+  .pill.over { background: var(--over-bg); color: var(--over); }
+  .pill.out { background: var(--out-bg); color: var(--out); }
+  .pill.idle, .pill.unknown { background: var(--track); color: var(--muted); }
+  .bar { position: relative; height: 18px; background: var(--track); border-radius: 6px; margin: 14px 0 6px; overflow: visible; }
+  .fill { position: absolute; inset: 0 auto 0 0; background: var(--used); border-radius: 6px; transition: width .4s; }
+  .marker { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--time); border-radius: 1px; transition: left .4s; }
+  .marker::after { content: ""; position: absolute; top: -4px; left: -4px; border: 5px solid transparent; border-top-color: var(--time); }
+  .nums { display: flex; gap: 18px; font-size: 13px; color: var(--muted); }
+  .nums b { color: var(--ink); font-size: 15px; font-variant-numeric: tabular-nums; }
+  .key-used { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--used); margin-right: 5px; }
+  .key-time { display: inline-block; width: 2px; height: 11px; background: var(--time); margin: 0 6px -1px 4px; }
+  .facts { margin: 10px 0 0; padding: 0; list-style: none; font-size: 14px; }
+  .facts li { padding: 3px 0; }
+  .facts .k { color: var(--muted); }
+  svg.spark { width: 100%; height: 70px; margin-top: 8px; display: block; }
+  .spark .pace { stroke: var(--muted); stroke-dasharray: 4 4; fill: none; }
+  .spark .use { stroke: var(--used); fill: none; stroke-width: 2; }
+  .spark .area { fill: var(--used); opacity: .12; }
+  .spark .now { stroke: var(--time); stroke-width: 1; }
+  form.key { display: grid; gap: 10px; }
+  input { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  button { font: inherit; padding: 10px 14px; border-radius: 10px; border: 0; background: var(--used); color: #fff; font-weight: 600; cursor: pointer; }
+  details { margin-top: 18px; color: var(--muted); font-size: 13px; }
+  pre { white-space: pre-wrap; word-break: break-all; background: var(--card); border: 1px solid var(--line); padding: 10px; border-radius: 10px; }
+  a { color: var(--used); }
+  .legend { font-size: 12px; color: var(--muted); margin: -4px 0 12px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Claude Meter</h1>
+    <span class="sub" id="updated"></span>
+  </header>
+  <div id="banner"></div>
+  <p class="legend"><span class="key-used"></span>used &nbsp; <span class="key-time"></span>how far through the period you are. Bar ahead of the line = using faster than time.</p>
+  <div id="cards"></div>
+  <details id="rawbox" hidden><summary>Raw data from Claude (for checking)</summary><pre id="raw"></pre></details>
+  <details><summary>Settings</summary>
+    <p><button type="button" id="forget">Forget access key on this device</button></p>
+  </details>
+</main>
+
+<script type="module">
+import { normaliseUsage, computePace, formatDuration } from "./pace.js";
+
+const STALE_MS = 20 * 60 * 1000;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// Access key: ?k=... on first visit is saved on this device, then hidden from the address bar.
+const params = new URLSearchParams(location.search);
+if (params.get("k")) {
+  try { localStorage.setItem("cm_key", params.get("k")); } catch {}
+  history.replaceState(null, "", location.pathname);
+}
+let key = ""; try { key = localStorage.getItem("cm_key") || ""; } catch {}
+$("forget").onclick = () => { try { localStorage.removeItem("cm_key"); } catch {} location.reload(); };
+
+let state = null, lastError = "";
+
+function askForKey(msg) {
+  $("cards").innerHTML = `<div class="card"><form class="key" id="kf">
+    <div class="title">Enter your dashboard key</div>
+    <div class="sub">${msg || "It's in the setup output (READ_KEY). It's saved on this device only."}</div>
+    <input id="ki" autocomplete="off" placeholder="Dashboard key" required>
+    <button>Open dashboard</button></form></div>`;
+  $("kf").onsubmit = (e) => { e.preventDefault(); key = $("ki").value.trim();
+    try { localStorage.setItem("cm_key", key); } catch {} load(); };
+}
+
+async function load() {
+  if (!key) return askForKey();
+  try {
+    const r = await fetch("/api/state", { headers: { authorization: "Bearer " + key }, cache: "no-store" });
+    if (r.status === 401) { key = ""; return askForKey("That key didn't work. Check it and try again."); }
+    if (r.status === 409) { $("cards").innerHTML = `<div class="card">Not set up yet. Open <a href="/setup">/setup</a> once to make your keys.</div>`; return; }
+    if (!r.ok) throw new Error("Server said " + r.status);
+    state = await r.json(); lastError = "";
+  } catch (e) { lastError = "Couldn't reach the dashboard server: " + e.message; }
+  render();
+}
+
+const fmtTime = (ms) => {
+  const d = new Date(ms), now = new Date();
+  const t = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const sameDay = d.toDateString() === now.toDateString();
+  return sameDay ? t : d.toLocaleDateString([], { weekday: "short" }) + " " + t;
+};
+
+const STATUS_TEXT = { under: "Under pace", on: "On pace", over: "Over pace", out: "Limit reached", idle: "Not started", unknown: "No timer" };
+
+function spark(meter, p) {
+  if (!state?.history?.length || p.elapsedPct == null) return "";
+  const pts = state.history
+    .map((h) => ({ t: h.t, v: h.u?.[meter.id] }))
+    .filter((x) => x.v && x.t >= p.startMs && x.t <= p.resetMs && (!x.v[1] || Math.abs(Date.parse(x.v[1]) - p.resetMs) < 3600e3));
+  if (pts.length < 2 || pts[pts.length - 1].t - pts[0].t < 0.05 * (p.resetMs - p.startMs)) return "";
+  const W = 300, H = 70, span = p.resetMs - p.startMs;
+  const X = (t) => ((t - p.startMs) / span) * W, Y = (v) => H - (Math.min(100, v) / 100) * (H - 4) - 2;
+  const line = pts.map((x, i) => `${i ? "L" : "M"}${X(x.t).toFixed(1)},${Y(x.v[0]).toFixed(1)}`).join(" ");
+  const last = pts[pts.length - 1];
+  const area = `${line} L${X(last.t).toFixed(1)},${H} L${X(pts[0].t).toFixed(1)},${H} Z`;
+  const nx = X(Date.now()).toFixed(1);
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-label="Usage over this period">
+    <line class="pace" x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(100)}" vector-effect="non-scaling-stroke"/>
+    <path class="area" d="${area}"/><path class="use" d="${line}" vector-effect="non-scaling-stroke"/>
+    <line class="now" x1="${nx}" y1="0" x2="${nx}" y2="${H}" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+function card(m) {
+  const p = computePace(m);
+  const facts = [];
+  if (p.elapsedPct != null) {
+    const d = Math.round(p.delta);
+    const pts = `<b>${Math.abs(d)} pts</b>`;
+    facts.push(p.status === "over" ? `<li><span class="k">Using faster than time by</span> ${pts} – ease off a bit</li>`
+      : p.status === "under" ? `<li><span class="k">Using slower than time by</span> ${pts} – room to spare</li>`
+      : p.status === "on" ? `<li><span class="k">Roughly in step with time</span> (${d >= 0 ? "+" : "−"}${Math.abs(d)} pts)</li>` : "");
+    if (p.status === "out") facts.push(`<li><span class="k">Limit reached.</span> Resets ${fmtTime(p.resetMs)}</li>`);
+    else if (p.runOutMs) facts.push(`<li><span class="k">At this rate you'll run out</span> <b>${fmtTime(p.runOutMs)}</b> (in ${formatDuration(p.runOutMs - Date.now())}, ${formatDuration(p.resetMs - p.runOutMs)} before reset)</li>`);
+    else if (p.spareAtReset != null) facts.push(`<li><span class="k">At this rate it lasts to reset with</span> <b>~${Math.round(p.spareAtReset)}%</b> spare</li>`);
+    if (p.perHourLeft != null && p.status !== "out") {
+      const unit = m.window_seconds > 2 * 86400 ? `${(p.perHourLeft * 24).toFixed(0)}% per day` : `${p.perHourLeft.toFixed(0)}% per hour`;
+      facts.push(`<li><span class="k">Even-spend budget from now:</span> <b>${unit}</b></li>`);
+    }
+    facts.push(`<li><span class="k">Resets</span> ${fmtTime(p.resetMs)} <span class="k">(in ${formatDuration(p.remainingMs)})</span></li>`);
+  } else {
+    facts.push(`<li><span class="k">The timer starts with your first message in this period.</span></li>`);
+  }
+  return `<section class="card">
+    <div class="row"><span class="title">${esc(m.label)}</span><span class="pill ${p.status}">${STATUS_TEXT[p.status]}</span></div>
+    <div class="bar"><div class="fill" style="width:${p.used}%"></div>
+      ${p.elapsedPct != null ? `<div class="marker" style="left:calc(${p.elapsedPct}% - 1px)"></div>` : ""}</div>
+    <div class="nums"><span>Used <b>${Math.round(p.used)}%</b></span>
+      <span>Time <b>${p.elapsedPct == null ? "–" : Math.round(p.elapsedPct) + "%"}</b></span></div>
+    <ul class="facts">${facts.join("")}</ul>
+    ${spark(m, p)}
+  </section>`;
+}
+
+function render() {
+  const b = [];
+  if (lastError) b.push(`<div class="banner err">${lastError}</div>`);
+  const latest = state?.latest;
+  if (!latest) {
+    $("cards").innerHTML = `<div class="card">No data yet. Once the Chrome extension syncs (every few minutes while Chrome is open and you're signed in to Claude), your meters appear here.</div>`;
+    $("banner").innerHTML = b.join(""); return;
+  }
+  const age = Date.now() - Date.parse(latest.captured_at);
+  $("updated").textContent = "Synced " + (age < 60e3 ? "just now" : formatDuration(age) + " ago");
+  if (age > STALE_MS) b.push(`<div class="banner stale">Last sync was ${formatDuration(age)} ago, so these numbers may be out of date. Is Chrome open on your PC and signed in to Claude? (Time markers still move live.)</div>`);
+  if (latest.raw?._source === "code-session") b.push(`<div class="banner info">Using the backup source: figures as of your last Claude Code turn${latest.raw._as_of ? " (" + fmtTime(Date.parse(latest.raw._as_of)) + ")" : ""}, so they may lag a little.</div>`);
+  $("banner").innerHTML = b.join("");
+  const meters = normaliseUsage(latest.raw);
+  $("cards").innerHTML = meters.length ? meters.map(card).join("")
+    : `<div class="card">Synced, but no meters were recognised. Open "Raw data" below and send it to Claude to fix the mapping.</div>`;
+  $("rawbox").hidden = false;
+  $("raw").textContent = JSON.stringify(latest.raw, null, 2);
+}
+
+load();
+setInterval(load, 60 * 1000);        // fetch fresh numbers each minute
+setInterval(() => state && render(), 15 * 1000); // keep the time markers moving
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+</script>
+</body>
+</html>

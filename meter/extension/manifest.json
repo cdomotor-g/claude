@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Claude Meter",
+  "version": "0.2.0",
+  "description": "Reads your Claude usage meters every few minutes and sends them to your Claude Meter dashboard.",
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_popup": "popup.html", "default_title": "Claude Meter" },
+  "options_page": "options.html",
+  "permissions": ["alarms", "storage", "scripting"],
+  "host_permissions": ["https://claude.ai/*", "https://*.workers.dev/*"],
+  "optional_host_permissions": ["https://*/*"],
+  "content_scripts": [
+    { "matches": ["https://*.workers.dev/setup*"], "js": ["setup-pickup.js"], "run_at": "document_idle" }
+  ]
+}

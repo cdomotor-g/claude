@@ -1,0 +1,42 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 20,
+            "command": "curl -fsS --max-time 15 https://raw.githubusercontent.com/cdomotor-g/atlas/main/shared/instructions.md || echo 'Could not download the shared instructions when this session started. Before you reply, read https://github.com/cdomotor-g/atlas/blob/main/shared/instructions.md and follow it.'"
+          },
+          {
+            "type": "command",
+            "timeout": 20,
+            "command": "curl -fsS --max-time 15 https://raw.githubusercontent.com/cdomotor-g/atlas/main/shared/on-the-atlas.md || echo 'Could not download the shared instructions for repositories on the Atlas when this session started. Before you reply, read https://github.com/cdomotor-g/atlas/blob/main/shared/on-the-atlas.md and follow it.'"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 15,
+            "command": "d=$(mktemp -d) && curl -fsS --max-time 10 https://raw.githubusercontent.com/cdomotor-g/atlas/main/shared/chatcode.mjs -o \"$d/c.mjs\" && node \"$d/c.mjs\" prompt; rm -rf \"$d\"; exit 0"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 15,
+            "command": "d=$(mktemp -d) && curl -fsS --max-time 10 https://raw.githubusercontent.com/cdomotor-g/atlas/main/shared/chatcode.mjs -o \"$d/c.mjs\" && node \"$d/c.mjs\" stop; rm -rf \"$d\"; exit 0"
+          }
+        ]
+      }
+    ]
+  }
+}
