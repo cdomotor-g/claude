@@ -90,7 +90,7 @@ If it doesn't, install the extension (steps in the README), then <b>copy the wri
 <div class="card"><b>1. Your dashboard link</b> (keep it private – it's the key to your dashboard)<br>
 <a class="big" href="${esc(dash)}">Open my dashboard</a><br><br>
 <span class="muted">Or copy it:</span><br><code>${esc(dash)}</code><br><br>
-<span class="muted">On your iPhone: open this link in Safari → Share → Add to Home Screen.</span></div>
+<span class="muted">On your iPhone: open this link in Safari, wait for the dashboard to show, then Share → Add to Home Screen.</span></div>
 <div class="card"><b>2. Extension write key</b> <span class="muted">(only needed if the green box above doesn't appear)</span><br>
 Dashboard URL: <code>${esc(origin)}</code><br>Write key: <code>${esc(keys.write)}</code></div>
 <div class="card"><b>Save this page's details somewhere safe now</b> (e.g. your password manager).

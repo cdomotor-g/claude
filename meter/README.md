@@ -82,7 +82,9 @@ Chrome may show a *"Disable developer mode extensions"* bubble when it starts. C
 1. Send yourself the dashboard link (the one with `?k=`), for example in a note or email to yourself, and open it in **Safari**.
 2. Tap the **Share** button (the square with an arrow).
 3. Scroll down and tap **Add to Home Screen**, then **Add**.
-4. Open it from the new home-screen icon. After the first visit the key is remembered, and the `?k=…` part disappears from the address.
+4. Open it from the new home-screen icon. The key travels with the icon (as `#k=…` at the end of the address, a part that is never sent to the server).
+
+If the phone ever shows **Enter your dashboard key**, paste the part after `k=` from your dashboard link (copy it, don't retype it from a photo: `l`, `1`, `O` and `0` look alike). It then stays in the address, so Add to Home Screen works from there too.
 
 **Done.** From now on the extension syncs every 5 minutes while Chrome is open on your PC.
 

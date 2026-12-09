@@ -88,25 +88,29 @@ const STALE_MS = 20 * 60 * 1000;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-// Access key: ?k=... on first visit is saved on this device, then hidden from the address bar.
-const params = new URLSearchParams(location.search);
-if (params.get("k")) {
-  try { localStorage.setItem("cm_key", params.get("k")); } catch {}
-  history.replaceState(null, "", location.pathname);
-}
+// Access key: from ?k=... or #k=..., saved on this device. It is kept in the address as #k=...
+// (the part after # never reaches the server), so "Add to Home Screen" on an iPhone keeps it:
+// a home-screen app has its own storage and would otherwise ask for the key again.
+const fromUrl = new URLSearchParams(location.search).get("k") || new URLSearchParams(location.hash.slice(1)).get("k");
 let key = ""; try { key = localStorage.getItem("cm_key") || ""; } catch {}
-$("forget").onclick = () => { try { localStorage.removeItem("cm_key"); } catch {} location.reload(); };
+if (fromUrl) key = fromUrl.trim();
+function keepKey() {
+  try { localStorage.setItem("cm_key", key); } catch {}
+  history.replaceState(null, "", location.pathname + (key ? "#k=" + encodeURIComponent(key) : ""));
+}
+if (key) keepKey();
+$("forget").onclick = () => { key = ""; try { localStorage.removeItem("cm_key"); } catch {} keepKey(); location.reload(); };
 
 let state = null, lastError = "";
 
 function askForKey(msg) {
   $("cards").innerHTML = `<div class="card"><form class="key" id="kf">
     <div class="title">Enter your dashboard key</div>
-    <div class="sub">${msg || "It's in the setup output (READ_KEY). It's saved on this device only."}</div>
+    <div class="sub">${msg || "It's the part after <b>k=</b> in your dashboard link. Copy and paste it rather than retyping it."}</div>
     <input id="ki" autocomplete="off" placeholder="Dashboard key" required>
     <button>Open dashboard</button></form></div>`;
   $("kf").onsubmit = (e) => { e.preventDefault(); key = $("ki").value.trim();
-    try { localStorage.setItem("cm_key", key); } catch {} load(); };
+    keepKey(); load(); };
 }
 
 async function load() {
