@@ -14,11 +14,10 @@
   "status": {
     "phase": "building",
     "updated": "2026-12-09",
-    "summary": "Claude Meter moved in from claude-meter and redesigned so setup is clicks only; waiting on the owner to link Cloudflare and load the extension.",
+    "summary": "Claude Meter is live on Cloudflare with the Chrome extension synced; phone home-screen fix pushed.",
     "now": [],
     "next": [
-      "Link the repo in Cloudflare (meter/README Part 1)",
-      "Load the extension and open /setup (Parts 2–3)",
+      "Open the dashboard link on the iPhone and add it to the Home Screen (meter/README Part 4)",
       "Check the first real sync's raw data"
     ],
     "blocked": []
