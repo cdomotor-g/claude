@@ -5,6 +5,7 @@ My collection of Claude-related work: tools, instructions and experiments. Each 
 | Folder | What it is | State |
 |---|---|---|
 | [`meter/`](meter/) | **Claude Meter**: a Chrome extension and an online dashboard showing Claude usage against how far through each period I am (5-hour, weekly, per model). | Built; being set up |
+| [`backup/`](backup/) | **Weekly copies**: a second copy of every code repository, outside GitHub, rebuilt from the copy each week to prove it works. | Built; waiting for its private folder |
 
 ## Adding something new
 - Give it its own folder with a `README.md` (what it is and how to use it) and, if Claude Code will work on it, a `CLAUDE.md` (rules for that folder).

@@ -1,0 +1,49 @@
+# Reusable: a weekly second copy of code repositories, rebuilt from the copy each
+# time (backup/README.md). Called from the owner's private repositories, which hold
+# the backup folder's address. It has no key: GitHub signs a short pass for each
+# run, and the door (meter/src/backup.js) lets in only the owner's own workflows.
+#
+#   jobs:
+#     copy:
+#       uses: cdomotor-g/claude/.github/workflows/project-copy.yml@main
+#       permissions: { contents: read, id-token: write }
+#       with: { origin: "https://…" }
+name: Project copy
+
+on:
+  workflow_call:
+    inputs:
+      origin:
+        description: The backup folder's address, https:// and a host
+        type: string
+        required: true
+      public:
+        description: Also copy every public repository of the owner
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BACKUP_ORIGIN: ${{ inputs.origin }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: cdomotor-g/claude
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: This repository
+        run: node backup/code.mjs "${GITHUB_REPOSITORY#*/}"
+      - name: Every public repository
+        if: ${{ inputs.public && !cancelled() }}
+        run: node backup/code.mjs --public

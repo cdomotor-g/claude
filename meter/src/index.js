@@ -6,6 +6,8 @@
 // WRITE_KEY / READ_KEY secrets in Cloudflare take priority if set.)
 // One KV write per snapshot keeps us inside the free tier (1,000 writes/day).
 
+import { handleBackup } from "./backup.js";
+
 const STATE_KEY = "state";
 const KEYS_KEY = "keys";
 const HISTORY_MAX_AGE_MS = 8 * 86400 * 1000; // a bit more than a week
@@ -101,6 +103,9 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+
+    // The owner's weekly copies: a separate door, see backup.js.
+    if (url.pathname.startsWith("/api/backup/")) return handleBackup(req, env);
 
     if (url.pathname === "/setup" && req.method === "GET") return handleSetup(req, env);
 

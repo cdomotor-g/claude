@@ -13,7 +13,7 @@
   },
   "status": {
     "phase": "building",
-    "updated": "2026-12-09",
+    "updated": "2026-12-28",
     "summary": "Claude Meter is live on Cloudflare with the Chrome extension synced; phone home-screen fix pushed.",
     "now": [],
     "next": [
@@ -48,6 +48,17 @@
       "what": "Usage vs time bars, pace label, run-out projection, budget and history chart; works on a phone.",
       "paths": [
         "meter/public/"
+      ],
+      "status": "building"
+    },
+    {
+      "id": "weekly-copies",
+      "name": "Weekly copies",
+      "what": "Copies every code repository into a private Cloudflare folder once a week through a door in the meter Worker, then rebuilds each from the copy and compares it. Built and tested; the weekly runs wait for the folder.",
+      "paths": [
+        "backup/",
+        "meter/src/backup.js",
+        ".github/workflows/project-copy.yml"
       ],
       "status": "building"
     }
